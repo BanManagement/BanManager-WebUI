@@ -1,0 +1,62 @@
+# BanManager WebUI — Agent Notes
+
+Web UI for BanManager: Koa server + Next.js 14 front-end, GraphQL API (Apollo),
+MySQL via knex with db-migrate migrations, oclif CLI (`bmwebui`, entry
+`bin/run.js`), Jest unit tests, Cypress e2e.
+
+## Package manager: npm
+
+`package-lock.json` exists — use `npm ci`, not pnpm/yarn. `engines` says
+`22 || 24`; other Node versions generally work but print an engines warning
+(and are unsupported).
+
+## Commands
+
+```bash
+npm ci                 # install
+npm run lint           # standardx (standard style)
+npm test               # lint + jest --coverage
+npm run build          # next build
+npm run dev            # server via nodemon + pino-pretty (needs config + MySQL)
+```
+
+## Local requirements
+
+- `npm run db:start` / `db:stop` / `dev:setup` drive MySQL through docker
+  compose. Either way, the dev server and seed scripts need a reachable
+  MySQL — point the connection config at your own instance if you don't use
+  the compose one.
+- Jest: every `server/test/*.test.js` suite calls `server/test/lib/setup.js`,
+  which creates a throwaway `bm_web_tests_<hex>` database and runs the
+  db-migrate migrations first. Connection config comes from
+  `MYSQL_HOST`/`MYSQL_PORT`/`MYSQL_USER`/`MYSQL_PASSWORD` falling back to
+  `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`. Without a reachable MySQL those
+  suites fail in `beforeAll` (connection refused).
+- The setup-wizard suites (`server/test/setup-*.test.js`) use
+  `server/test/lib/setup-fresh.js`, which creates its own databases
+  (`bm_setup_*`); set `DB_TEST_DB_PREFIX` if your MySQL account's grants only
+  cover a fixed prefix (e.g. `bm_web_tests_`).
+- Several suites assert against values CI pins in
+  `.github/workflows/build.yaml` (`ENCRYPTION_KEY`, `SESSION_KEY`,
+  `SERVER_FOOTER_NAME`, `DB_CONNECTION_LIMIT`, `LOG_LEVEL`, `PORT`); mirror
+  them in your environment or those assertions fail.
+- `server/test/{create,delete,update}Server.mutation.test.js` create real
+  MySQL users (`DROP USER`/`CREATE USER`/`GRANT`) to test password
+  encryption — they need an account with `CREATE USER` privilege and cannot
+  run against a restricted-privilege account (CI's MySQL is root).
+- CLI (`cli/test/*`) suites spawn `bin/run.js`: oclif's shell detection falls
+  back to `os.userInfo()`, which throws `ERR_SYSTEM_ERROR` on accounts
+  without a passwd entry (some container environments). Setting `SHELL`
+  (e.g. `/bin/sh`) avoids it.
+- Cypress e2e needs a browser installed (`npx cypress install`); e2e otherwise
+  runs in CI.
+- `bmwebui setup` is interactive (inquirer) and edits `.env` — a human flow,
+  not scriptable.
+
+## Repo pointers
+
+- Server: `server.js`; GraphQL schema/resolvers under `src/` (see `schema/`
+  dirs).
+- Migrations: `migrations/` (db-migrate, MySQL dialect).
+- Setup CLI: `cli/commands/setup/`. `apache.js` prints certbot instructions
+  for the operator's server — the repo itself needs no Python.
