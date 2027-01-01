@@ -60,3 +60,11 @@ npm run dev            # server via nodemon + pino-pretty (needs config + MySQL)
 - Migrations: `migrations/` (db-migrate, MySQL dialect).
 - Setup CLI: `cli/commands/setup/`. `apache.js` prints certbot instructions
   for the operator's server — the repo itself needs no Python.
+
+## Commits and PR titles
+
+Conventional-commit style, lowercase after the colon, with scopes where
+natural — e.g. `chore(deps): update dependency multer to v2.4.0`. PR
+titles use the same style (not sentence case); a single-commit PR keeps
+its commit's title. Commit messages reference the PR or issue number in
+parentheses when one exists (`(#1892)`).
