@@ -26,20 +26,26 @@ npm run dev            # server via nodemon + pino-pretty (needs config + MySQL)
   compose. Either way, the dev server and seed scripts need a reachable
   MySQL — point the connection config at your own instance if you don't use
   the compose one.
-- Jest: every `server/test/*.test.js` suite calls `server/test/lib/setup.js`,
+- Jest: every suite that needs MySQL calls `server/test/lib/setup.js`,
   which creates a throwaway `bm_web_tests_<hex>` database and runs the
-  db-migrate migrations first. Connection config comes from
-  `MYSQL_HOST`/`MYSQL_PORT`/`MYSQL_USER`/`MYSQL_PASSWORD` falling back to
-  `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`. Without a reachable MySQL those
-  suites fail in `beforeAll` (connection refused).
-- The setup-wizard suites (`server/test/setup-*.test.js`) use
-  `server/test/lib/setup-fresh.js`, which creates its own databases
-  (`bm_setup_*`); set `DB_TEST_DB_PREFIX` if your MySQL account's grants only
-  cover a fixed prefix (e.g. `bm_web_tests_`).
-- Several suites assert against values CI pins in
-  `.github/workflows/build.yaml` (`ENCRYPTION_KEY`, `SESSION_KEY`,
-  `SERVER_FOOTER_NAME`, `DB_CONNECTION_LIMIT`, `LOG_LEVEL`, `PORT`); mirror
-  them in your environment or those assertions fail.
+  db-migrate migrations first; a handful of pure unit suites (e.g.
+  `setup-parse-config`, `ip`, `locale`) need no database. Without a
+  reachable MySQL those suites fail in `beforeAll` (connection refused).
+- `setup.js` reads `MYSQL_HOST`/`MYSQL_PORT`/`MYSQL_USER`/`MYSQL_PASSWORD`
+  falling back to `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`; the other
+  helpers (`setup-fresh.js`, `server/test/fixtures/server.js`) read only
+  `DB_*` (the fixture also accepts `BM_DB_*` overrides), so set `DB_*` for a
+  full run.
+- The setup-wizard suites that create their own database
+  (`setup-create-admin-user`, `setup-finalize-atomicity`,
+  `setup-mode-boot-decision`, `setup-state-and-admin`) use
+  `server/test/lib/setup-fresh.js`, which names it `<namespace>_<hex>`
+  (e.g. `bm_setup_admin_test_<hex>`); set `DB_TEST_DB_PREFIX` if your MySQL
+  account's grants only cover a fixed prefix (e.g. `bm_web_tests_`).
+- `SERVER_FOOTER_NAME=BanManagement` is the only CI-pinned value a suite
+  asserts against (`server/test/settings.query.test.js`); other
+  environment variables the suites read (`ENCRYPTION_KEY`, `SESSION_KEY`,
+  `UPLOAD_MAX_DIMENSION`, `UPLOAD_PATH`, ...) accept any valid value.
 - `server/test/{create,delete,update}Server.mutation.test.js` create real
   MySQL users (`DROP USER`/`CREATE USER`/`GRANT`) to test password
   encryption — they need an account with `CREATE USER` privilege and cannot
@@ -57,7 +63,9 @@ npm run dev            # server via nodemon + pino-pretty (needs config + MySQL)
 
 - Server: `server.js`; GraphQL schema/resolvers under `src/` (see `schema/`
   dirs).
-- Migrations: `migrations/` (db-migrate, MySQL dialect).
+- Migrations: `server/data/migrations` (WebUI schema) and
+  `server/test/migrations` (test-only BanManager tables) — db-migrate, MySQL
+  dialect.
 - Setup CLI: `cli/commands/setup/`. `apache.js` prints certbot instructions
   for the operator's server — the repo itself needs no Python.
 
