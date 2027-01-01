@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useApi } from '../utils'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -19,7 +20,15 @@ export default function Footer () {
     revalidateOnFocus: false,
     revalidateOnReconnect: false
   })
-  const currentYear = new Date().getFullYear()
+  // Rendered only after mount: the build-time year gets frozen into the
+  // static prerenders, and a prerendered year that differs from the year at
+  // visit time makes React fail hydration (#425) on every prerendered page.
+  const [currentYear, setCurrentYear] = useState(null)
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear())
+  }, [])
+
   const fallbackName = `${t('powered')} ${tCommon('siteName')}`
 
   return (

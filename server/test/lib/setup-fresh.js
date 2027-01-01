@@ -17,7 +17,11 @@ const applyMigrations = async (dbConfig, migrationsDir) => {
 }
 
 module.exports = async ({ namespace = 'bm_setup_fresh', includeBanManagerTables = true } = {}) => {
-  const dbName = `${namespace}_${randomBytes(4).toString('hex')}`
+  // DB_TEST_DB_PREFIX lets these suites run against a restricted-privilege
+  // MySQL account whose grants only cover a fixed database prefix (e.g. a CI
+  // service account with ALL on `bm_web_tests_%`). Unset keeps current names,
+  // so local and CI flows that create databases as root are unchanged.
+  const dbName = `${process.env.DB_TEST_DB_PREFIX || ''}${namespace}_${randomBytes(4).toString('hex')}`
   const baseConfig = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,

@@ -14,10 +14,10 @@ module.exports = async (disableTestMigrations) => { // eslint-disable-line max-s
   const dbName = 'bm_web_tests_' + randomBytes(4).toString('hex')
   const dbConfig =
     {
-      host: process.env.DB_HOST,
-      port: process.env.DB_PORT,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
+      host: process.env.MYSQL_HOST || process.env.DB_HOST,
+      port: process.env.MYSQL_PORT || process.env.DB_PORT,
+      user: process.env.MYSQL_USER || process.env.DB_USER,
+      password: process.env.MYSQL_PASSWORD || process.env.DB_PASSWORD,
       multipleStatements: true
     }
 

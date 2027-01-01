@@ -58,7 +58,7 @@ describe('Query server', () => {
     assert.strictEqual(body.data.server.host, process.env.DB_HOST || '127.0.0.1')
     assert.strictEqual(body.data.server.port, parseInt(process.env.DB_PORT, 10) || 3306)
     assert.strictEqual(body.data.server.database, server.database)
-    assert.strictEqual(body.data.server.user, 'root')
+    assert.strictEqual(body.data.server.user, process.env.DB_USER || 'root')
     assert.strictEqual(body.data.server.console.id, unparse(server.console))
     assert.deepStrictEqual(body.data.server.tables, server.tables)
     assert.strictEqual(body.data.server.timeOffset, 0)
