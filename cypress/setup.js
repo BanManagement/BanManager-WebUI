@@ -2,6 +2,7 @@ require('dotenv').config()
 
 const path = require('path')
 const fs = require('fs')
+const crypto = require('crypto')
 const DBMigrate = require('db-migrate')
 const { unparse, parse } = require('uuid-parse')
 const { setupPool } = require('../server/connections')
@@ -86,6 +87,9 @@ const { encrypt } = require('../server/data/crypto')
   // PIN-only player has no bm_web_users row; used for the registration journey
   // where a player logs in via PIN and creates a brand new account.
   const pinOnlyPlayer = createPlayer({ name: 'PinNewbie' })
+  // Dedicated account for the account email/password change specs, so their
+  // in-test credential mutations cannot leak into other specs' logins
+  const accountUser = createPlayer({ name: 'AccountChanger' })
 
   // Extra players to support deeper journeys. Index meanings:
   //   0 unbanned target for moderation journeys (must stay clean)
@@ -107,11 +111,12 @@ const { encrypt } = require('../server/data/crypto')
   const unbannedPlayer = extraPlayers[0]
   const bannedPlayer = extraPlayers[1]
 
-  await dbPool('bm_players').insert([playerConsole, guestUser, loggedInUser, adminUser, pinOnlyPlayer, ...extraPlayers])
+  await dbPool('bm_players').insert([playerConsole, guestUser, loggedInUser, adminUser, pinOnlyPlayer, accountUser, ...extraPlayers])
 
   await dbPool('bm_web_player_roles').insert([
     { player_id: guestUser.id, role_id: 1 },
     { player_id: loggedInUser.id, role_id: 2 },
+    { player_id: accountUser.id, role_id: 2 },
     { player_id: adminUser.id, role_id: 3 }
   ])
 
@@ -120,10 +125,16 @@ const { encrypt } = require('../server/data/crypto')
   // E2E test admin password - must match cypress.config.js default
   const e2eAdminPassword = 'xK9mQp2LvR7nS4jT'
   const e2eAdminEmail = 'admin@banmanagement.com'
+  // Dedicated account-spec user. The password is derived rather than
+  // hard-coded and only ever lives in the generated e2e-data.json fixture
+  // the specs consume (registration.spec.js uses the same pattern)
+  const e2eAccountEmail = 'accounttest@banmanagement.com'
+  const e2eAccountPassword = crypto.createHash('sha256').update('banmanagement-e2e-account').digest('hex')
 
   await dbPool('bm_web_users').insert([
     { player_id: guestUser.id, email: 'guest@banmanagement.com', password: await hash('testing'), updated },
     { player_id: loggedInUser.id, email: 'user@banmanagement.com', password: await hash('testing'), updated },
+    { player_id: accountUser.id, email: e2eAccountEmail, password: await hash(e2eAccountPassword), updated },
     { player_id: adminUser.id, email: e2eAdminEmail, password: await hash(e2eAdminPassword), updated }
   ])
 
@@ -285,7 +296,9 @@ const { encrypt } = require('../server/data/crypto')
     assignedReportId,
     openAppealId,
     assignedAppealId,
-    notificationRuleId
+    notificationRuleId,
+    accountEmail: e2eAccountEmail,
+    accountPassword: e2eAccountPassword
   }
   fs.writeFileSync(
     path.join(__dirname, 'fixtures', 'e2e-data.json'),

@@ -1,6 +1,21 @@
+const { accountEmail, accountPassword } = require('../../../fixtures/e2e-data.json')
+
+const submitEmailChange = (email, currentPassword) => {
+  cy.get('[data-cy=email]').type(email)
+  cy.get('[data-cy=currentPassword]').type(currentPassword)
+
+  cy.get('[data-cy=submit-email-change]').click()
+}
+
+const changeEmail = (email, currentPassword) => {
+  submitEmailChange(email, currentPassword)
+
+  cy.title().should('eq', 'Account')
+}
+
 describe('Account/Email', () => {
   beforeEach(() => {
-    cy.login(Cypress.env('admin_username'), Cypress.env('admin_password'))
+    cy.loginAsAccount()
     cy.visit('/account/email')
   })
 
@@ -9,38 +24,22 @@ describe('Account/Email', () => {
   })
 
   it('errors if incorrect current password', () => {
-    cy.get('[data-cy=email]').type('aaa@aaa.com')
-    cy.get('[data-cy=currentPassword]').type('aaaaaa')
-
-    cy.get('[data-cy=submit-email-change]').click()
+    submitEmailChange('aaa@aaa.com', 'aaaaaa')
 
     cy.get('[data-cy=errors]').contains('Incorrect login details')
   })
 
   it('errors email used', () => {
-    cy.get('[data-cy=email]').type(Cypress.env('admin_username'))
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('admin_password'))
-
-    cy.get('[data-cy=submit-email-change]').click()
+    submitEmailChange(accountEmail, accountPassword)
 
     cy.get('[data-cy=errors]').contains('You already have an account')
   })
 
   it('successfully changes email', () => {
-    cy.get('[data-cy=email]').type('test@banmanagement.com')
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('admin_password'))
+    changeEmail('test@banmanagement.com', accountPassword)
 
-    cy.get('[data-cy=submit-email-change]').click()
-
-    cy.title().should('eq', 'Account')
-
-    // Reset it
+    // Reset it back so later account spec logins still work
     cy.visit('/account/email')
-    cy.get('[data-cy=email]').type(Cypress.env('admin_username'))
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('admin_password'))
-
-    cy.get('[data-cy=submit-email-change]').click()
-
-    cy.title().should('eq', 'Account')
+    changeEmail(accountEmail, accountPassword)
   })
 })
