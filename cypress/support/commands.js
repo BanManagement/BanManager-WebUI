@@ -22,6 +22,15 @@ Cypress.Commands.add('loginAsUser', () => {
   cy.login(Cypress.env('user_username'), Cypress.env('user_password'))
 })
 
+// Dedicated seed account for the account email/password change specs, so
+// in-test credential mutations cannot leak into other specs' logins.
+// Its credentials only ever live in the generated e2e-data.json fixture.
+Cypress.Commands.add('loginAsAccount', () => {
+  const data = require('../fixtures/e2e-data.json')
+
+  cy.login(data.accountEmail, data.accountPassword)
+})
+
 Cypress.Commands.add('loginAsPin', (name, pin, serverId) => {
   cy.log(`Logging in via PIN as ${name} on ${serverId}`)
   cy.request({
