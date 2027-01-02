@@ -1,5 +1,14 @@
 const { accountEmail, accountPassword } = require('../../../fixtures/e2e-data.json')
 
+const changeEmail = (email, currentPassword) => {
+  cy.get('[data-cy=email]').type(email)
+  cy.get('[data-cy=currentPassword]').type(currentPassword)
+
+  cy.get('[data-cy=submit-email-change]').click()
+
+  cy.title().should('eq', 'Account')
+}
+
 describe('Account/Email', () => {
   beforeEach(() => {
     cy.loginAsAccount()
@@ -29,20 +38,10 @@ describe('Account/Email', () => {
   })
 
   it('successfully changes email', () => {
-    cy.get('[data-cy=email]').type('test@banmanagement.com')
-    cy.get('[data-cy=currentPassword]').type(accountPassword)
+    changeEmail('test@banmanagement.com', accountPassword)
 
-    cy.get('[data-cy=submit-email-change]').click()
-
-    cy.title().should('eq', 'Account')
-
-    // Reset it
+    // Reset it back so later account spec logins still work
     cy.visit('/account/email')
-    cy.get('[data-cy=email]').type(accountEmail)
-    cy.get('[data-cy=currentPassword]').type(accountPassword)
-
-    cy.get('[data-cy=submit-email-change]').click()
-
-    cy.title().should('eq', 'Account')
+    changeEmail(accountEmail, accountPassword)
   })
 })
