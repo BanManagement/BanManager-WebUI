@@ -1,10 +1,14 @@
 const { accountEmail, accountPassword } = require('../../../fixtures/e2e-data.json')
 
-const changeEmail = (email, currentPassword) => {
+const submitEmailChange = (email, currentPassword) => {
   cy.get('[data-cy=email]').type(email)
   cy.get('[data-cy=currentPassword]').type(currentPassword)
 
   cy.get('[data-cy=submit-email-change]').click()
+}
+
+const changeEmail = (email, currentPassword) => {
+  submitEmailChange(email, currentPassword)
 
   cy.title().should('eq', 'Account')
 }
@@ -20,19 +24,13 @@ describe('Account/Email', () => {
   })
 
   it('errors if incorrect current password', () => {
-    cy.get('[data-cy=email]').type('aaa@aaa.com')
-    cy.get('[data-cy=currentPassword]').type('aaaaaa')
-
-    cy.get('[data-cy=submit-email-change]').click()
+    submitEmailChange('aaa@aaa.com', 'aaaaaa')
 
     cy.get('[data-cy=errors]').contains('Incorrect login details')
   })
 
   it('errors email used', () => {
-    cy.get('[data-cy=email]').type(accountEmail)
-    cy.get('[data-cy=currentPassword]').type(accountPassword)
-
-    cy.get('[data-cy=submit-email-change]').click()
+    submitEmailChange(accountEmail, accountPassword)
 
     cy.get('[data-cy=errors]').contains('You already have an account')
   })
