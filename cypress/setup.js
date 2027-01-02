@@ -86,6 +86,9 @@ const { encrypt } = require('../server/data/crypto')
   // PIN-only player has no bm_web_users row; used for the registration journey
   // where a player logs in via PIN and creates a brand new account.
   const pinOnlyPlayer = createPlayer({ name: 'PinNewbie' })
+  // Dedicated account for the account email/password change specs, so their
+  // in-test credential mutations cannot leak into other specs' logins
+  const accountUser = createPlayer({ name: 'AccountChanger' })
 
   // Extra players to support deeper journeys. Index meanings:
   //   0 unbanned target for moderation journeys (must stay clean)
@@ -107,11 +110,12 @@ const { encrypt } = require('../server/data/crypto')
   const unbannedPlayer = extraPlayers[0]
   const bannedPlayer = extraPlayers[1]
 
-  await dbPool('bm_players').insert([playerConsole, guestUser, loggedInUser, adminUser, pinOnlyPlayer, ...extraPlayers])
+  await dbPool('bm_players').insert([playerConsole, guestUser, loggedInUser, adminUser, pinOnlyPlayer, accountUser, ...extraPlayers])
 
   await dbPool('bm_web_player_roles').insert([
     { player_id: guestUser.id, role_id: 1 },
     { player_id: loggedInUser.id, role_id: 2 },
+    { player_id: accountUser.id, role_id: 2 },
     { player_id: adminUser.id, role_id: 3 }
   ])
 
@@ -120,10 +124,14 @@ const { encrypt } = require('../server/data/crypto')
   // E2E test admin password - must match cypress.config.js default
   const e2eAdminPassword = 'xK9mQp2LvR7nS4jT'
   const e2eAdminEmail = 'admin@banmanagement.com'
+  // E2E account-spec password - must match cypress.config.js default
+  const e2eAccountPassword = 'Vf7#kQz2!wRm9pLx'
+  const e2eAccountEmail = 'accounttest@banmanagement.com'
 
   await dbPool('bm_web_users').insert([
     { player_id: guestUser.id, email: 'guest@banmanagement.com', password: await hash('testing'), updated },
     { player_id: loggedInUser.id, email: 'user@banmanagement.com', password: await hash('testing'), updated },
+    { player_id: accountUser.id, email: e2eAccountEmail, password: await hash(e2eAccountPassword), updated },
     { player_id: adminUser.id, email: e2eAdminEmail, password: await hash(e2eAdminPassword), updated }
   ])
 

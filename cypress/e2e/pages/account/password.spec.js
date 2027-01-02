@@ -1,6 +1,7 @@
 describe('Account/Password', () => {
   beforeEach(() => {
-    cy.login(Cypress.env('admin_username'), Cypress.env('admin_password'))
+    // Dedicated seed account: a mid-test credential leak only breaks this spec
+    cy.login(Cypress.env('account_username'), Cypress.env('account_password'))
     cy.visit('/account/password')
   })
 
@@ -19,7 +20,7 @@ describe('Account/Password', () => {
   })
 
   it('errors if new password weak', () => {
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('admin_password'))
+    cy.get('[data-cy=currentPassword]').type(Cypress.env('account_password'))
     cy.get('[data-cy=newPassword]').type('aaaaaa')
     cy.get('[data-cy=confirmPassword]').type('aaaaaa')
 
@@ -29,7 +30,7 @@ describe('Account/Password', () => {
   })
 
   it('successfully changes password', () => {
-    const originalPassword = Cypress.env('admin_password')
+    const originalPassword = Cypress.env('account_password')
     const newPassword = 'kb^5L^$CxViyPS4G'
 
     cy.get('[data-cy=currentPassword]').type(originalPassword)
@@ -40,7 +41,7 @@ describe('Account/Password', () => {
 
     cy.title().should('eq', 'Account')
 
-    // Reset back to original password so other tests still work
+    // Reset back to original password so this spec's remaining tests still work
     cy.visit('/account/password')
     cy.get('[data-cy=currentPassword]').type(newPassword)
     cy.get('[data-cy=newPassword]').type(originalPassword)

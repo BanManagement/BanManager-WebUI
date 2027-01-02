@@ -26,12 +26,16 @@ describe('Login', () => {
   })
 
   it('logs in via email', () => {
+    cy.intercept('POST', '**/api/session').as('loginSession')
+
     cy.get('[data-cy=email]').type(Cypress.env('admin_username'))
     cy.get('[data-cy=password]').type(Cypress.env('admin_password'))
 
     cy.get('[data-cy=submit-login-password]').click()
 
-    cy.url().should('include', '/')
+    cy.wait('@loginSession').its('response.statusCode').should('eq', 204)
+
+    cy.url({ timeout: 10000 }).should('include', '/dashboard')
 
     cy.getCookie(Cypress.env('session_name')).should('exist')
   })
