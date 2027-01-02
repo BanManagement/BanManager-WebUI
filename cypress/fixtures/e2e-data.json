@@ -19,5 +19,7 @@
   "assignedReportId": 2,
   "openAppealId": 1,
   "assignedAppealId": 2,
-  "notificationRuleId": 1
+  "notificationRuleId": 1,
+  "accountEmail": "accounttest@banmanagement.com",
+  "accountPassword": "d82fae0a6643c46e7c65c3a5e2b6bf1448b582ccfcd7f08f2a800988380cac70"
 }

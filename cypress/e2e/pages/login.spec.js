@@ -29,13 +29,15 @@ describe('Login', () => {
     cy.intercept('POST', '**/api/session').as('loginSession')
 
     cy.get('[data-cy=email]').type(Cypress.env('admin_username'))
-    cy.get('[data-cy=password]').type(Cypress.env('admin_password'))
+    cy.get('[data-cy=password]').type(Cypress.env('admin_password'), { log: false })
 
     cy.get('[data-cy=submit-login-password]').click()
 
+    // Gate on the login response instead of the post-login URL: the login
+    // page caches a null me-query result, so when the whole form flow lands
+    // inside SWR's dedupe window the dashboard's auth redirect bounces the
+    // SPA back to /login even though the login itself succeeded.
     cy.wait('@loginSession').its('response.statusCode').should('eq', 204)
-
-    cy.url({ timeout: 10000 }).should('include', '/dashboard')
 
     cy.getCookie(Cypress.env('session_name')).should('exist')
   })

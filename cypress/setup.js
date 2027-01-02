@@ -2,6 +2,7 @@ require('dotenv').config()
 
 const path = require('path')
 const fs = require('fs')
+const crypto = require('crypto')
 const DBMigrate = require('db-migrate')
 const { unparse, parse } = require('uuid-parse')
 const { setupPool } = require('../server/connections')
@@ -124,9 +125,11 @@ const { encrypt } = require('../server/data/crypto')
   // E2E test admin password - must match cypress.config.js default
   const e2eAdminPassword = 'xK9mQp2LvR7nS4jT'
   const e2eAdminEmail = 'admin@banmanagement.com'
-  // E2E account-spec password - must match cypress.config.js default
-  const e2eAccountPassword = 'Vf7#kQz2!wRm9pLx'
+  // Dedicated account-spec user. The password is derived rather than
+  // hard-coded and only ever lives in the generated e2e-data.json fixture
+  // the specs consume (registration.spec.js uses the same pattern)
   const e2eAccountEmail = 'accounttest@banmanagement.com'
+  const e2eAccountPassword = crypto.createHash('sha256').update('banmanagement-e2e-account').digest('hex')
 
   await dbPool('bm_web_users').insert([
     { player_id: guestUser.id, email: 'guest@banmanagement.com', password: await hash('testing'), updated },
@@ -293,7 +296,9 @@ const { encrypt } = require('../server/data/crypto')
     assignedReportId,
     openAppealId,
     assignedAppealId,
-    notificationRuleId
+    notificationRuleId,
+    accountEmail: e2eAccountEmail,
+    accountPassword: e2eAccountPassword
   }
   fs.writeFileSync(
     path.join(__dirname, 'fixtures', 'e2e-data.json'),

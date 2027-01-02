@@ -23,8 +23,6 @@ module.exports = defineConfig({
       config.env.user_password = config.env.user_password || process.env.USER_PASSWORD || 'testing'
       config.env.guest_username = config.env.guest_username || process.env.GUEST_USERNAME || 'guest@banmanagement.com'
       config.env.guest_password = config.env.guest_password || process.env.GUEST_PASSWORD || 'testing'
-      config.env.account_username = config.env.account_username || process.env.ACCOUNT_USERNAME || 'accounttest@banmanagement.com'
-      config.env.account_password = config.env.account_password || process.env.ACCOUNT_PASSWORD || 'Vf7#kQz2!wRm9pLx'
       config.env.session_name = config.env.session_name || process.env.SESSION_NAME || 'bm-webui-sess'
       return config
     }

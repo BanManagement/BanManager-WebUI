@@ -1,7 +1,9 @@
+const data = require('../../../fixtures/e2e-data.json')
+
 describe('Account/Email', () => {
   beforeEach(() => {
     // Dedicated seed account: a mid-test credential leak only breaks this spec
-    cy.login(Cypress.env('account_username'), Cypress.env('account_password'))
+    cy.login(data.accountEmail, data.accountPassword)
     cy.visit('/account/email')
   })
 
@@ -19,8 +21,8 @@ describe('Account/Email', () => {
   })
 
   it('errors email used', () => {
-    cy.get('[data-cy=email]').type(Cypress.env('account_username'))
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('account_password'))
+    cy.get('[data-cy=email]').type(data.accountEmail)
+    cy.get('[data-cy=currentPassword]').type(data.accountPassword)
 
     cy.get('[data-cy=submit-email-change]').click()
 
@@ -29,7 +31,7 @@ describe('Account/Email', () => {
 
   it('successfully changes email', () => {
     cy.get('[data-cy=email]').type('test@banmanagement.com')
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('account_password'))
+    cy.get('[data-cy=currentPassword]').type(data.accountPassword)
 
     cy.get('[data-cy=submit-email-change]').click()
 
@@ -37,8 +39,8 @@ describe('Account/Email', () => {
 
     // Reset it
     cy.visit('/account/email')
-    cy.get('[data-cy=email]').type(Cypress.env('account_username'))
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('account_password'))
+    cy.get('[data-cy=email]').type(data.accountEmail)
+    cy.get('[data-cy=currentPassword]').type(data.accountPassword)
 
     cy.get('[data-cy=submit-email-change]').click()
 

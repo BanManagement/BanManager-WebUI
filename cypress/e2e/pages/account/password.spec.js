@@ -1,7 +1,9 @@
+const data = require('../../../fixtures/e2e-data.json')
+
 describe('Account/Password', () => {
   beforeEach(() => {
     // Dedicated seed account: a mid-test credential leak only breaks this spec
-    cy.login(Cypress.env('account_username'), Cypress.env('account_password'))
+    cy.login(data.accountEmail, data.accountPassword)
     cy.visit('/account/password')
   })
 
@@ -20,7 +22,7 @@ describe('Account/Password', () => {
   })
 
   it('errors if new password weak', () => {
-    cy.get('[data-cy=currentPassword]').type(Cypress.env('account_password'))
+    cy.get('[data-cy=currentPassword]').type(data.accountPassword)
     cy.get('[data-cy=newPassword]').type('aaaaaa')
     cy.get('[data-cy=confirmPassword]').type('aaaaaa')
 
@@ -30,7 +32,7 @@ describe('Account/Password', () => {
   })
 
   it('successfully changes password', () => {
-    const originalPassword = Cypress.env('account_password')
+    const originalPassword = data.accountPassword
     const newPassword = 'kb^5L^$CxViyPS4G'
 
     cy.get('[data-cy=currentPassword]').type(originalPassword)
